@@ -25,6 +25,13 @@ h2{font-size:17px;margin:0 0 10px;font-weight:800}
 .pick svg{width:48px;height:48px}
 .pick small{font-weight:400;color:var(--mute)}
 .pick.on{outline:3px solid var(--acc)}
+.two{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;position:relative;line-height:1.25;padding:8px 12px}
+.two:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.two svg{width:22px;height:22px;flex:none}
+.ph{position:relative}
+.ph .x{position:absolute;top:4px;right:4px;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.6);color:#fff;font-size:20px;line-height:1;cursor:pointer;padding:0}
+.ph .x:disabled{opacity:.35}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0;background:var(--green2);border-radius:10px;padding:8px 10px}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .chips{display:grid;gap:8px}
 .chip{display:block;text-align:left;width:100%;min-height:52px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:9px 12px;font:inherit;cursor:pointer}
@@ -72,10 +79,15 @@ button:focus-visible,.pick:focus-within,input:focus-visible{outline:3px solid va
     <h2 id="h-set">1. 사진 고르기</h2>
     <label class="pick" id="drop">
       <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="11" width="38" height="28" rx="5" fill="#1f5136"/><circle cx="24" cy="25" r="8" fill="#e3efe5"/><circle cx="24" cy="25" r="4.5" fill="#1f5136"/><rect x="15" y="7" width="12" height="6" rx="2" fill="#1f5136"/><circle cx="37" cy="17" r="2" fill="#e0601e"/></svg>
-      <span id="pickTxt">여기를 눌러 사진 고르기</span>
+      <span id="pickTxt">갤러리에서 사진 고르기</span>
       <small>여러 장을 한꺼번에 고를 수 있어요</small>
       <input type="file" id="file" accept="image/*" multiple>
     </label>
+    <div class="row" style="margin-top:10px">
+      <label class="btn sub two"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="3" fill="#1f5136"/><circle cx="12" cy="13" r="4" fill="#e3efe5"/><rect x="8" y="3" width="6" height="4" rx="1" fill="#1f5136"/></svg>카메라로 바로 찍기<input type="file" id="cam" accept="image/*" capture="environment"></label>
+      <label class="btn sub two"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#1f5136"/></svg>내 파일에서 고르기<input type="file" id="fil" accept="image/*,.jpg,.jpeg,.png,.heic,.webp" multiple></label>
+    </div>
+    <p class="hint"><b>갤러리 앱에서 바로 보내기:</b> 갤러리에서 사진을 여러 장 고르고 <b>공유 → 사진줄이기</b>를 누르면 이 앱으로 바로 들어옵니다.</p>
 
     <h2 style="margin-top:18px">2. 크기 정하기</h2>
     <div class="chips" role="group" aria-label="크기">
@@ -118,6 +130,7 @@ button:focus-visible,.pick:focus-within,input:focus-visible{outline:3px solid va
       </div>
     </div>
     <ul class="tip">
+      <li>잘못 넣은 사진은 사진 오른쪽 위 ×를 눌러 뺄 수 있어요.</li>
       <li>사진은 이 휴대폰 안에서만 줄여지고, 밖으로 보내지지 않습니다.</li>
       <li>저장한 ZIP 파일은 휴대폰 「내 파일 → 다운로드」 폴더에 들어갑니다.</li>
       <li>줄인 사진에는 촬영 날짜·위치 정보가 빠집니다. 원본 사진은 지워지지 않으니 따로 보관하세요.</li>
@@ -179,8 +192,17 @@ function draw(){
     const a=document.createElement('div');a.className='nm';a.textContent=nm[i];
     const s=document.createElement('div');s.className='sz';
     s.textContent=o.e?'열 수 없는 사진':o.b?kb(o.f.size)+' → '+kb(o.b.size):'줄이는 중…';
-    t.append(a,s);d.append(im,t);return d;
+    t.append(a,s);
+    const x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.disabled=busy;x.setAttribute('aria-label',nm[i]+' 빼기');x.addEventListener('click',()=>del(i));
+    d.append(im,t,x);return d;
   }));
+}
+
+function del(i){
+  const o=out[i];if(!o)return;if(o.u)URL.revokeObjectURL(o.u);out.splice(i,1);
+  if(!out.length){$('#clear').click();return}
+  $('#pickTxt').textContent='고른 사진 '+out.length+'장 (눌러서 더 넣기)';
+  draw();say(out.filter(o=>o.b).length+'장이 남았습니다. 「ZIP 파일로 저장」을 누르세요.');
 }
 
 async function work(){
@@ -236,13 +258,13 @@ async function makeZip(){
   return {blob,count:items.length,fn:(pre||'사진')+'_저용량_'+today()+'.zip'};
 }
 
-$('#file').addEventListener('change',e=>{add(e.target.files);e.target.value=''});
+for(const id of['file','cam','fil'])$('#'+id).addEventListener('change',e=>{add(e.target.files);e.target.value=''});
 const dz=$('#drop');
 dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('on')});
 dz.addEventListener('dragleave',()=>dz.classList.remove('on'));
 dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('on');add(e.dataTransfer.files)});
 $('#more').addEventListener('click',()=>$('#file').click());
-$('#clear').addEventListener('click',()=>{run++;for(const o of out)if(o.u)URL.revokeObjectURL(o.u);out=[];$('#pickTxt').textContent='여기를 눌러 사진 고르기';$('#bar').style.width='0';$('#grid').innerHTML='<div class="empty" style="grid-column:1/-1">아직 고른 사진이 없어요.</div>';say('사진을 고르면 바로 줄이기 시작합니다.');draw()});
+$('#clear').addEventListener('click',()=>{run++;for(const o of out)if(o.u)URL.revokeObjectURL(o.u);out=[];$('#pickTxt').textContent='갤러리에서 사진 고르기';$('#bar').style.width='0';$('#grid').innerHTML='<div class="empty" style="grid-column:1/-1">아직 고른 사진이 없어요.</div>';say('사진을 고르면 바로 줄이기 시작합니다.');draw()});
 
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
   mode=b.dataset.p;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));
@@ -290,6 +312,19 @@ $('#share').addEventListener('click',async()=>{
 });
 
 if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
+async function takeShared(){
+  if(!('caches' in window))return;
+  try{
+    const c=await caches.open('forestmap-data-photozip-share');
+    const ks=(await c.keys()).sort((a,b)=>a.url<b.url?-1:1);
+    if(location.search)history.replaceState(null,'',location.pathname);
+    if(!ks.length)return;
+    const fs=[];
+    for(const k of ks){const r=await c.match(k);if(r){const b=await r.blob();fs.push(new File([b],decodeURIComponent(r.headers.get('x-name')||'%EC%82%AC%EC%A7%84.jpg'),{type:b.type||'image/jpeg'}))}await c.delete(k)}
+    if(fs.length){add(fs);say(fs.length+'장을 갤러리에서 받았습니다. 줄이는 중…')}
+  }catch(e){}
+}
+takeShared();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
