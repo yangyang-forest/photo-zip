@@ -65,10 +65,24 @@ button:focus-visible,.pick:focus-within,input:focus-visible{outline:3px solid va
 .empty svg{width:120px;height:90px;display:block;margin:0 auto 8px}
 .tip{font-size:13px;color:var(--mute);margin:12px 0 0;padding-left:1.1em}
 .tip li{margin:3px 0}
+#inst{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;background:#e0601e;color:#fff;padding:10px max(4vw,12px);box-shadow:0 4px 14px -6px rgba(0,0,0,.5)}
+#inst[hidden]{display:none}
+#inst img{width:40px;height:40px;border-radius:9px;flex:none;background:#fff}
+#inst .t{flex:1;font-size:14px;line-height:1.35}
+#inst .t b{display:block;font-size:16px}
+#inst .go{min-height:44px;border:0;border-radius:10px;padding:0 16px;background:#fff;color:#1f5136;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+#inst .go[hidden]{display:none}
+#inst .no{min-width:40px;min-height:44px;border:0;background:none;color:#fff;font-size:24px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
 <body>
+<div id="inst" hidden role="region" aria-label="앱 설치">
+  <img src="icon-192.png" alt="">
+  <div class="t"><b>사진줄이기 앱 설치</b><span id="instTxt">홈 화면에 아이콘으로 두고 바로 쓰세요.</span></div>
+  <button class="go" id="instGo" type="button">앱 설치</button>
+  <button class="no" id="instNo" type="button" aria-label="닫기">×</button>
+</div>
 <header>
   <h1>사진 줄이기·묶기</h1>
   <p>휴대폰 사진 여러 장을 한 번에 작게 줄이고 ZIP 파일 하나로 묶습니다. 한글 문서에 넣어도 느려지지 않아요.</p>
@@ -312,6 +326,30 @@ $('#share').addEventListener('click',async()=>{
 });
 
 if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
+// 크롬에서 열면 맨 위에 「앱 설치」 띠를 띄움
+(()=>{
+  const bar=$('#inst'),go=$('#instGo');
+  const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(app)return;
+  let ev=null;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;go.hidden=false;$('#instTxt').textContent='홈 화면에 아이콘으로 두고 바로 쓰세요.';bar.hidden=false});
+  go.addEventListener('click',async()=>{
+    if(!ev)return;ev.prompt();
+    try{const r=await ev.userChoice;if(r.outcome==='accepted')bar.hidden=true}catch(e){}
+    ev=null;
+  });
+  window.addEventListener('appinstalled',()=>{bar.hidden=true;say('설치했습니다. 홈 화면의 사진줄이기 아이콘으로 여세요.')});
+  $('#instNo').addEventListener('click',()=>{bar.hidden=true});
+  // 설치 창을 띄울 수 없을 때(이미 설치됨, 카톡 안 등)는 방법만 알려 줌
+  setTimeout(()=>{
+    if(ev||!bar.hidden)return;
+    const sam=/SamsungBrowser/i.test(navigator.userAgent),kakao=/KAKAOTALK/i.test(navigator.userAgent);
+    go.hidden=true;
+    $('#instTxt').textContent=kakao?'카톡 안에서는 설치가 안 돼요. 오른쪽 아래 ⋮ → 다른 브라우저로 열기 → Chrome':sam?'아래 ≡ → 현재 페이지 추가 → 홈 화면':'오른쪽 위 ⋮ → 앱 설치. 이미 설치했다면 홈 화면 아이콘으로 여세요.';
+    if(/Android|iPhone|iPad/i.test(navigator.userAgent))bar.hidden=false;
+  },3500);
+})();
+
 async function takeShared(){
   if(!('caches' in window))return;
   try{
