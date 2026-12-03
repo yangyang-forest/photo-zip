@@ -1,6 +1,6 @@
 // 앱 파일을 저장해 두어 인터넷이 없어도 앱이 열리게 함
 // 저장 이름을 forestmap-data- 로 시작해야 같은 주소의 도면 앱이 지우지 않음
-const V = 'forestmap-data-photozip-v2';
+const V = 'forestmap-data-photozip-v3';
 const S = 'forestmap-data-photozip-share'; // 갤러리에서 공유로 받은 사진을 잠시 두는 곳
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES))); self.skipWaiting(); });
@@ -28,6 +28,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(V).then(ca => ca.put(e.request, c)); return r; })
+  // 화면(페이지)은 항상 새것을 받아 옴 (예전 화면이 남지 않게)
+  const req = e.request.mode === 'navigate' ? fetch(e.request.url, { cache: 'no-cache' }) : fetch(e.request);
+  e.respondWith(req.then(r => { const c = r.clone(); caches.open(V).then(ca => ca.put(e.request, c)); return r; })
     .catch(() => caches.match(e.request, { ignoreSearch: true })));
 });

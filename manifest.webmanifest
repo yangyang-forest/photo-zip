@@ -44,5 +44,11 @@
         }
       ]
     }
-  }
+  },
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://yangyang-forest.github.io/photo-zip/manifest.webmanifest"
+    }
+  ]
 }

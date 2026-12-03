@@ -144,6 +144,7 @@ button:focus-visible,.pick:focus-within,input:focus-visible{outline:3px solid va
       </div>
     </div>
     <ul class="tip">
+      <li>앱 버전 3 (2026.12.3)</li>
       <li>잘못 넣은 사진은 사진 오른쪽 위 ×를 눌러 뺄 수 있어요.</li>
       <li>사진은 이 휴대폰 안에서만 줄여지고, 밖으로 보내지지 않습니다.</li>
       <li>저장한 ZIP 파일은 휴대폰 「내 파일 → 다운로드」 폴더에 들어갑니다.</li>
@@ -341,12 +342,14 @@ if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d}).catch(()=>{
   window.addEventListener('appinstalled',()=>{bar.hidden=true;say('설치했습니다. 홈 화면의 사진줄이기 아이콘으로 여세요.')});
   $('#instNo').addEventListener('click',()=>{bar.hidden=true});
   // 설치 창을 띄울 수 없을 때(이미 설치됨, 카톡 안 등)는 방법만 알려 줌
-  setTimeout(()=>{
+  setTimeout(async()=>{
     if(ev||!bar.hidden)return;
-    const sam=/SamsungBrowser/i.test(navigator.userAgent),kakao=/KAKAOTALK/i.test(navigator.userAgent);
+    const ua=navigator.userAgent,sam=/SamsungBrowser/i.test(ua),kakao=/KAKAOTALK/i.test(ua),inApp=kakao||/NAVER|; wv\)|Instagram|FBAN|Line\//i.test(ua);
     go.hidden=true;
-    $('#instTxt').textContent=kakao?'카톡 안에서는 설치가 안 돼요. 오른쪽 아래 ⋮ → 다른 브라우저로 열기 → Chrome':sam?'아래 ≡ → 현재 페이지 추가 → 홈 화면':'오른쪽 위 ⋮ → 앱 설치. 이미 설치했다면 홈 화면 아이콘으로 여세요.';
-    if(/Android|iPhone|iPad/i.test(navigator.userAgent))bar.hidden=false;
+    let t=inApp?'이 화면(앱 안 창)에서는 설치가 안 돼요. ⋮ → 다른 브라우저로 열기 → Chrome':sam?'아래 ≡ → 현재 페이지 추가 → 홈 화면':'오른쪽 위 ⋮ → 「앱 설치」를 누르세요. 메뉴에 없으면 이미 설치된 것이니 전체 앱 목록에서 「사진줄이기」를 지우고 다시 여세요.';
+    try{if(navigator.getInstalledRelatedApps){const a=await navigator.getInstalledRelatedApps();if(a&&a.length)t='이 휴대폰에 이미 설치되어 있어요. 전체 앱 목록(앱 서랍)에서 「사진줄이기」를 여세요. 새로 설치하려면 그 앱을 길게 눌러 「설치 삭제」 후 다시 여세요.'}}catch(e){}
+    $('#instTxt').textContent=t;
+    if(/Android|iPhone|iPad/i.test(ua))bar.hidden=false;
   },3500);
 })();
 
@@ -363,7 +366,8 @@ async function takeShared(){
   }catch(e){}
 }
 takeShared();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let once=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!once++&&!out.length)location.reload()})}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 }
 </script>
 </body>
