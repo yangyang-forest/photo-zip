@@ -25,7 +25,7 @@ h2{font-size:17px;margin:0 0 10px;font-weight:800}
 .pick svg{width:48px;height:48px}
 .pick small{font-weight:400;color:var(--mute)}
 .pick.on{outline:3px solid var(--acc)}
-.two{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;position:relative;line-height:1.25;padding:8px 12px}
+.two{flex:1 1 130px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;position:relative;line-height:1.25;padding:8px 12px}
 .two:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .two svg{width:22px;height:22px;flex:none}
 .ph{position:relative}
@@ -84,8 +84,8 @@ button:focus-visible,.pick:focus-within,input:focus-visible{outline:3px solid va
       <input type="file" id="file" accept="image/*" multiple>
     </label>
     <div class="row" style="margin-top:10px">
-      <label class="btn sub two"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="3" fill="#1f5136"/><circle cx="12" cy="13" r="4" fill="#e3efe5"/><rect x="8" y="3" width="6" height="4" rx="1" fill="#1f5136"/></svg>카메라로 바로 찍기<input type="file" id="cam" accept="image/*" capture="environment"></label>
-      <label class="btn sub two"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#1f5136"/></svg>내 파일에서 고르기<input type="file" id="fil" accept="image/*,.jpg,.jpeg,.png,.heic,.webp" multiple></label>
+      <label class="btn sub two"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="3" fill="#1f5136"/><circle cx="12" cy="13" r="4" fill="#e3efe5"/><rect x="8" y="3" width="6" height="4" rx="1" fill="#1f5136"/></svg>카메라로 찍기<input type="file" id="cam" accept="image/*" capture="environment"></label>
+      <label class="btn sub two"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#1f5136"/></svg>내 파일에서<input type="file" id="fil" accept="image/*,.jpg,.jpeg,.png,.heic,.webp" multiple></label>
     </div>
     <p class="hint"><b>갤러리 앱에서 바로 보내기:</b> 갤러리에서 사진을 여러 장 고르고 <b>공유 → 사진줄이기</b>를 누르면 이 앱으로 바로 들어옵니다.</p>
 
